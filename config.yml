@@ -16,6 +16,11 @@ disableKinds:
 - taxonomy
 - term
 
+security:
+  node:
+    permissions:
+      allowread: '*'
+
 markup:
   goldmark:
     renderer:

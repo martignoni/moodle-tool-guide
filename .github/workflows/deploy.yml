@@ -1,4 +1,7 @@
 name: Hugo CI & deploy
+env:
+  DART_SASS_VERSION: 2.3.0
+  TZ: Europe/Zurich
 
 on:
   push:
@@ -21,9 +24,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
-          submodules: true
+          submodules: recursive
+          fetch-depth: 0
+          lfs: false
+
+      - name: Create a local tools directory
+        run: |
+          mkdir -p "${HOME}/.local"
+
       - name: Set environment vars
         id: hugo-release
         run: |
@@ -31,19 +41,27 @@ jobs:
             hvm_raw=$(cat .hvm)
             echo "HUGO_RELEASE=$(echo ${hvm_raw%/*} | tr -d 'v')" >> "$GITHUB_ENV"
           fi
-      - name: Download and setup Hugo
+
+      - name: Install Dart Sass
+        run: |
+          echo "Installing Dart Sass ${DART_SASS_VERSION}..."
+          curl -sfL --output-dir "${{ runner.temp }}" -O "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz"
+          tar -C "${HOME}/.local" -xf "${{ runner.temp }}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz"
+          echo "${HOME}/.local/dart-sass" >> "${GITHUB_PATH}"
+
+      - name: Install and setup Hugo
         uses: peaceiris/actions-hugo@v3
         with:
           hugo-version: ${{ env.HUGO_RELEASE }}
-          extended: true
+
       - name: Check Hugo installation
         run: hugo env
       - name: Setup Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
       - name: Cache dependencies
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.npm
           key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
