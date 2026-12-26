@@ -18,9 +18,9 @@ Disallow: /
 # Everyone else, search engines included, may see (almost) everything.
 User-agent: *
 {{ range hugo.Sites }}
-  {{- range where site.RegularPages "Params.robotsdisallow" true -}}
-    Disallow: {{ .RelPermalink }}
-  {{- end -}}
+  {{- range where .RegularPages "Params.robotsdisallow" true -}}
+    Disallow: {{ .Permalink }}
+  {{- end }}
 {{ end }}
 Sitemap: {{ "sitemap.xml" | absURL }}
 {{ range hugo.Sites -}}
